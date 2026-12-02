@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.local
+service-account*.json
+*firebase-adminsdk*.json
+.vercel/
+.firebase/
+firebase-debug*.log
+firestore-debug.log
+*.backup
+
+emulator-data/
+!.env.emulator.example

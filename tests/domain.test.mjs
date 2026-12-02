@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {nextMonth,nextWeek,today,addDays,status,balanceAfter,eligible,date,escapeHtml,csvCell} from '../functions/lib/domain.js';
+test('calendar anchor is retained across February and March',()=>{assert.equal(nextMonth('2028-01-31',31),'2028-02-29');assert.equal(nextMonth('2028-02-29',31),'2028-03-31');assert.equal(nextMonth('2027-01-31',31),'2027-02-28');});
+test('year boundary',()=>assert.equal(nextMonth('2026-12-31',31),'2027-01-31'));
+test('Colombo local day near UTC midnight',()=>assert.equal(today('Asia/Colombo',new Date('2026-12-01T19:00:00Z')),'2026-12-02'));
+test('Sunday report range',()=>assert.deepEqual(nextWeek('2026-12-06'),['2026-12-07','2026-12-13']));
+test('Wednesday report range',()=>assert.deepEqual(nextWeek('2026-12-02'),['2026-12-07','2026-12-13']));
+test('integer balance, partial, full and overpayment',()=>{assert.equal(balanceAfter(500000,200000),300000);assert.equal(balanceAfter(500000,500000),0);assert.throws(()=>balanceAfter(100,101));assert.throws(()=>balanceAfter(100,1.5));assert.throws(()=>balanceAfter(100,0));});
+test('statuses preserve overdue partial balance',()=>{const o={originalAmount:500,outstandingAmount:200,dueDate:'2026-12-01'};assert.equal(status(o,'2026-12-02'),'Partially Paid · Overdue');assert.equal(status({...o,outstandingAmount:0},'2026-12-02'),'Paid');assert.equal(status({...o,cancelled:true},'2026-12-02'),'Cancelled');assert.equal(status({...o,outstandingAmount:500},'2026-12-01'),'Pending');});
+test('reminder only upcoming unpaid monthly obligations',()=>{const o={membershipType:'monthly',outstandingAmount:500,dueDate:'2026-12-08'};assert.equal(eligible(o,'2026-12-07','2026-12-13'),true);assert.equal(eligible({...o,membershipType:'daily'},'2026-12-07','2026-12-13'),false);assert.equal(eligible({...o,outstandingAmount:0},'2026-12-07','2026-12-13'),false);assert.equal(eligible({...o,cancelled:true},'2026-12-07','2026-12-13'),false);});
+test('date validation and leap day arithmetic',()=>{assert.throws(()=>date('2026-02-29'));assert.equal(date('2028-02-29'),'2028-02-29');assert.equal(addDays('2028-02-28',1),'2028-02-29');});
+test('email and CSV escapes',()=>{assert.equal(escapeHtml('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('a"b'),'"a""b"');});

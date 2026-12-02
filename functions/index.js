@@ -1,0 +1,10 @@
+import {onRequest} from 'firebase-functions/v2/https';
+import {onSchedule} from 'firebase-functions/v2/scheduler';
+import {defineSecret,defineString} from 'firebase-functions/params';
+import {handler} from './lib/http.js';
+import {weekly} from './lib/core.js';
+const resend=defineSecret('RESEND_API_KEY');
+const sender=defineString('EMAIL_FROM');
+const options={region:'asia-south1',secrets:[resend],maxInstances:3,timeoutSeconds:120};
+export const gym=onRequest(options,async(req,res)=>{process.env.EMAIL_FROM=sender.value();return handler(req,res);});
+export const weeklyPayments=onSchedule({...options,schedule:'0 18 * * 0',timeZone:'Asia/Colombo',retryCount:0},async()=>{process.env.EMAIL_FROM=sender.value();const r=await weekly();if(r.failed||r.admin==='failed')throw new Error('One or more email submissions failed. Review notification logs.');});
